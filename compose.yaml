@@ -1,0 +1,21 @@
+# Laboratorio academico - Auditoria PHP2Shell (Integrante 2)
+# Entorno VULNERABLE a proposito (PHP 8.5.11). Solo uso local y controlado.
+services:
+  php-audit:
+    image: php:8.5.11-apache          # version afectada por CVE-2026-109618 / CVE-2026-109619
+    container_name: php-audit
+    ports:
+      - "127.0.0.1:8080:80"           # solo accesible desde el propio equipo (loopback)
+    volumes:
+      - ./app:/var/www/html:ro        # codigo de solo lectura
+    security_opt:
+      - no-new-privileges:true        # impide escalar privilegios dentro del contenedor
+    mem_limit: 256m                   # limite de memoria
+    cpus: 0.5                         # limite de CPU
+    restart: "no"
+    networks:
+      - audit-net
+
+networks:
+  audit-net:
+    driver: bridge                    # NOTA: "internal: true" impediria publicar el puerto 8080
